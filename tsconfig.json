@@ -5,6 +5,9 @@
     // The published code is ES5. TypeScript 6 deprecates this target and no
     // longer defaults to it, and TypeScript 7 removes it.
     "target": "ES5",
+    // ts-custom-error makes `name` read-only, so a class field must define it.
+    // Assigning it throws.
+    "useDefineForClassFields": true,
     "ignoreDeprecations": "6.0",
     "lib": ["ES2022"],
     "types": ["jest"],
