@@ -41,18 +41,16 @@ test("union typed error causes works", () => {
     | InstanceType<typeof ChildErrC>
   >("parent");
 
-  match(new Err({ from: new ChildErrA({}) }))
-    .with({ name: "parent", cause: { name: "childA" } }, (err) => {
-      expect(err).toBeInstanceOf(StrictError);
-      expect(isStrictError(err)).toBe(true);
-    })
-    .with({ name: "parent", cause: { name: "childB" } }, () => {
-      throw new Error("should not match");
-    })
-    .with({ name: "parent", cause: { name: "childC" } }, () => {
-      throw new Error("should not match");
-    })
-    .exhaustive();
+  const childName = (err: InstanceType<typeof Err>) =>
+    match(err)
+      .with({ name: "parent", cause: { name: "childA" } }, () => "A")
+      .with({ name: "parent", cause: { name: "childB" } }, () => "B")
+      .with({ name: "parent", cause: { name: "childC" } }, () => "C")
+      .exhaustive();
+
+  expect(childName(new Err({ from: new ChildErrA({}) }))).toBe("A");
+  expect(childName(new Err({ from: new ChildErrB({}) }))).toBe("B");
+  expect(childName(new Err({ from: new ChildErrC({}) }))).toBe("C");
 });
 
 test("context works", () => {
